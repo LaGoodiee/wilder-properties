@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wider Properties · Admin</title>
+<style>
+:root{--bg:#F5F7F4;--surface:#fff;--text:#13221a;--muted:#55645b;--line:rgba(0,0,0,.1);--green:#04532A;--gold:#D4A21F;--red:#b3261e;--tint:#E5EFE8}
+@media (prefers-color-scheme:dark){:root{--bg:#0b110e;--surface:#141d18;--text:#eef3ef;--muted:#a1b0a7;--line:rgba(255,255,255,.12);--tint:#13241a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2{margin:0;letter-spacing:-.01em}
+.wrap{max-width:960px;margin:0 auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+header h1{font-size:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 15px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1b1400}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.login{max-width:380px;margin:12vh auto}
+.login h1{margin-bottom:6px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:600px){.row{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500;margin:14px 0 0}
+.chk input{width:auto}
+.muted{color:var(--muted);font-size:14px}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px}
+.item .th{width:96px;height:72px;border-radius:10px;background:var(--tint) center/cover no-repeat}
+.item h3{margin:0;font-size:16px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tint);margin-right:6px}
+.tag.off{background:#f3d9d6;color:#7a1c14}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:600px){.item{grid-template-columns:72px 1fr}.item .th{width:72px;height:56px}.acts{grid-column:1/-1;justify-content:flex-start}}
+dialog{border:0;border-radius:18px;padding:0;width:min(760px,96vw);max-height:92vh;background:var(--surface);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:1}
+.db{padding:4px 20px 20px}
+.df{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--surface)}
+.media{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.slot{position:relative;width:120px;height:90px;border-radius:10px;background:var(--tint) center/cover no-repeat;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);overflow:hidden}
+.slot video{width:100%;height:100%;object-fit:cover}
+.slot .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:16px;line-height:1}
+.slot .mv{position:absolute;bottom:4px;left:4px;border:0;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;cursor:pointer;padding:2px 6px}
+.up{cursor:pointer}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .15s}
+.log{font:13px/1.6 ui-monospace,monospace;background:var(--bg);border-radius:10px;padding:10px;max-height:260px;overflow:auto;white-space:pre-wrap}
+.empty{text-align:center;padding:40px 20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- Sign in -->
+<div class="wrap" id="vLogin" hidden>
+  <form class="card login" id="fLogin">
+    <h1>Wider Properties admin</h1>
+    <p class="muted">Sign in to manage property listings.</p>
+    <label for="em">Email</label>
+    <input id="em" type="email" autocomplete="username" required autofocus>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div class="err" id="loginErr"></div>
+    <button class="btn pri" style="width:100%" type="submit">Sign in</button>
+  </form>
+</div>
+
+<!-- Set / change password -->
+<div class="wrap" id="vPw" hidden>
+  <form class="card login" id="fPw">
+    <h1 id="pwH">Set your password</h1>
+    <p class="muted" id="pwP">You signed in with a temporary password. Choose your own to continue.</p>
+    <label for="pwCur">Current (temporary) password</label>
+    <input id="pwCur" type="password" autocomplete="current-password" required>
+    <label for="pwNew">New password <span class="muted">(at least 10 characters)</span></label>
+    <input id="pwNew" type="password" autocomplete="new-password" minlength="10" required>
+    <label for="pwNew2">Type it again</label>
+    <input id="pwNew2" type="password" autocomplete="new-password" minlength="10" required>
+    <div class="err" id="pwErr"></div>
+    <button class="btn pri" style="width:100%" type="submit">Save password</button>
+    <button class="btn" style="width:100%;margin-top:8px" type="button" id="pwCancel" hidden>Back to listings</button>
+  </form>
+</div>
+
+<!-- Listings -->
+<div class="wrap" id="vMain" hidden>
+  <header>
+    <h1>Property listings</h1>
+    <div class="acts">
+      <button class="btn pri" id="bNew" type="button">+ New listing</button>
+      <button class="btn" id="bTeam" type="button">Team</button>
+      <button class="btn" id="bMyPw" type="button">Change password</button>
+      <button class="btn" id="bOut" type="button">Sign out</button>
+    </div>
+  </header>
+  <p class="muted" style="margin-top:-8px">Signed in as <b id="meEmail"></b>. Changes show on the website within about a minute. Lower “order” numbers appear first.</p>
+  <div class="acts" style="justify-content:flex-start;margin:0 0 14px" id="filt">
+    <button class="btn sm pri" data-f="all" type="button">All</button>
+    <button class="btn sm" data-f="pub" type="button">Published</button>
+    <button class="btn sm" data-f="unpub" type="button">Unpublished</button>
+    <button class="btn sm" id="bImport" type="button" style="margin-left:auto">Import from Sanity</button>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+
+<!-- Edit dialog -->
+<dialog id="dEdit">
+  <form id="fEdit" method="dialog">
+    <div class="dh"><h2 id="eTitle">New listing</h2><button class="btn sm" type="button" data-close>Close</button></div>
+    <div class="db">
+      <label for="title">Title *</label>
+      <input id="title" required maxlength="200" placeholder="e.g. Newly Built 4 Bedroom Duplex">
+      <label for="location">Location</label>
+      <input id="location" maxlength="300" placeholder="e.g. Off Sars Road, Port Harcourt">
+      <div class="row">
+        <div><label for="status">Status</label>
+          <select id="status"><option value="sale">For sale</option><option value="rent">For rent</option><option value="other">Other (new listing / showcase)</option></select></div>
+        <div><label for="badge">Badge (optional)</label><input id="badge" maxlength="60" placeholder="e.g. Distress sale, Price reduced"></div>
+      </div>
+      <div class="row">
+        <div><label for="price">Price</label><input id="price" maxlength="60" placeholder="e.g. ₦220m (blank = Call for price)"></div>
+        <div><label for="oldPrice">Old price (shown crossed out)</label><input id="oldPrice" maxlength="60" placeholder="e.g. ₦500m"></div>
+      </div>
+      <div class="row">
+        <div><label for="priceNote">Price note</label><input id="priceNote" maxlength="120" placeholder="e.g. negotiable"></div>
+        <div><label for="order">Order</label><input id="order" type="number" step="1" value="10"></div>
+      </div>
+      <label for="description">Description <span class="muted">(shown on the property’s own page and in Google results)</span></label>
+      <textarea id="description" maxlength="3000" placeholder="e.g. A newly built 4 bedroom duplex on a full plot in a quiet, gated estate, 5 minutes from Sars Road…"></textarea>
+      <label for="features">Features (one per line)</label>
+      <textarea id="features" placeholder="Ensuite rooms&#10;Gated estate&#10;Title: Deed"></textarea>
+      <label for="note">Small note (optional)</label>
+      <input id="note" maxlength="500" placeholder="e.g. Photo shown is an artist’s impression.">
+      <label class="chk"><input id="hot" type="checkbox"> Highlight badge (hot deal)</label>
+      <label class="chk"><input id="published" type="checkbox" checked> Published (visible on the website). Untick to save as unpublished.</label>
+
+      <label>Video tour <span class="muted">(MP4, MOV or WebM, max __MAX_VIDEO_MB__ MB)</span></label>
+      <div class="media" id="mVideo"></div>
+      <div class="row">
+        <div><label for="duration">Video length</label><input id="duration" maxlength="10" placeholder="filled in automatically"></div>
+      </div>
+      <label>Cover photo <span class="muted">(shown on the card; if empty, the first extra photo is used)</span></label>
+      <div class="media" id="mPoster"></div>
+      <label>Extra photos</label>
+      <div class="media" id="mPhotos"></div>
+      <div class="bar" id="bar"><i></i></div>
+      <div class="err" id="editErr"></div>
+    </div>
+    <div class="df">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn pri" type="submit" id="bSave">Save listing</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Team dialog -->
+<dialog id="dTeam">
+  <div class="dh"><h2>Team</h2><button class="btn sm" type="button" data-close>Close</button></div>
+  <div class="db">
+    <p class="muted">People who can sign in to this admin panel. New people get a temporary password that they must change the first time they sign in.</p>
+    <div class="list" id="uList"></div>
+    <form id="fUser" style="display:flex;gap:8px;margin-top:16px;align-items:flex-end;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px"><label for="uEmail">Add someone by email</label><input id="uEmail" type="email" required placeholder="name@example.com"></div>
+      <button class="btn pri" type="submit">Add</button>
+    </form>
+    <div class="err" id="uErr"></div>
+    <div class="card" id="uTemp" hidden style="margin-top:12px;background:var(--tint)"></div>
+  </div>
+</dialog>
+
+<!-- Import dialog -->
+<dialog id="dImport">
+  <div class="dh"><h2>Import from Sanity</h2><button class="btn sm" type="button" data-close>Close</button></div>
+  <div class="db">
+    <p>This copies every listing from your old Sanity project, with its photos and videos, into Cloudflare. It is safe to run more than once: listings already imported are updated, not duplicated.</p>
+    <div class="log" id="iLog">Ready.</div>
+  </div>
+  <div class="df"><button class="btn pri" id="bRunImport" type="button">Start import</button></div>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ST = { sale: "For sale", rent: "For rent", other: "Other" };
+const MAX_VIDEO_MB = __MAX_VIDEO_MB__;
+let rows = [], cur = null, busy = 0, filter = "all", me = null;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: "same-origin", ...opts, headers: { "x-wp-admin": "1", ...(opts.body && !(opts.body instanceof Blob) ? { "Content-Type": "application/json" } : {}), ...(opts.headers || {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== "/api/admin/login") { show("login"); throw new Error("Please sign in again"); }
+  if (r.status === 403 && j.mustChange) { showPw(true); throw new Error(j.error); }
+  if (!r.ok) throw new Error(j.error || "Something went wrong (" + r.status + ")");
+  return j;
+}
+function show(v) { $("vLogin").hidden = v !== "login"; $("vMain").hidden = v !== "main"; $("vPw").hidden = v !== "pw"; if (v === "login") $("em").focus(); }
+function showPw(forced) {
+  $("fPw").reset(); $("pwErr").textContent = "";
+  $("pwH").textContent = forced ? "Set your password" : "Change password";
+  $("pwP").textContent = forced ? "You signed in with a temporary password. Choose your own to continue." : "Enter your current password, then your new one.";
+  document.querySelector('label[for=pwCur]').textContent = forced ? "Current (temporary) password" : "Current password";
+  $("pwCancel").hidden = forced; show("pw"); $("pwCur").focus();
+}
+async function enter() {
+  me = await api("/api/admin/me");
+  $("meEmail").textContent = me.email;
+  if (me.mustChange) return showPw(true);
+  await load(); show("main");
+}
+
+/* sign in */
+$("fLogin").onsubmit = async (e) => {
+  e.preventDefault(); $("loginErr").textContent = "";
+  try { await api("/api/admin/login", { method: "POST", body: JSON.stringify({ email: $("em").value.trim(), password: $("pw").value }) }); $("pw").value = ""; await enter(); }
+  catch (err) { $("loginErr").textContent = err.message; }
+};
+$("bOut").onclick = async () => { await api("/api/admin/logout", { method: "POST" }).catch(() => {}); show("login"); };
+
+$("fPw").onsubmit = async (e) => {
+  e.preventDefault(); $("pwErr").textContent = "";
+  if ($("pwNew").value !== $("pwNew2").value) { $("pwErr").textContent = "The two new passwords don’t match"; return; }
+  try { await api("/api/admin/password", { method: "POST", body: JSON.stringify({ current: $("pwCur").value, next: $("pwNew").value }) }); await enter(); }
+  catch (err) { $("pwErr").textContent = err.message; }
+};
+$("pwCancel").onclick = () => show("main");
+$("bMyPw").onclick = () => showPw(false);
+
+/* team */
+async function loadTeam() {
+  const us = await api("/api/admin/users");
+  $("uList").innerHTML = us.map((u) => `<div class="item" style="grid-template-columns:1fr auto"><div><b>${esc(u.email)}</b>${u.me ? ' <span class="tag">You</span>' : ""}${u.pending ? ' <span class="tag off">Hasn’t set a password yet</span>' : ""}<div class="muted">${u.lastLogin ? "Last signed in " + esc(u.lastLogin) + " UTC" : "Never signed in"}</div></div>
+    <div class="acts">${u.me ? "" : `<button class="btn sm" data-reset="${u.id}" data-email="${esc(u.email)}">New temporary password</button><button class="btn sm danger" data-rmu="${u.id}" data-email="${esc(u.email)}">Remove</button>`}</div></div>`).join("");
+}
+function showTemp(r) {
+  $("uTemp").hidden = false;
+  $("uTemp").innerHTML = `Temporary password for <b>${esc(r.email)}</b>:<div style="font:600 18px ui-monospace,monospace;margin:8px 0;user-select:all">${esc(r.tempPassword)}</div><span class="muted">Copy it now and send it to them. It won’t be shown again. They’ll choose their own password when they first sign in at ${esc(location.origin)}/admin.</span>`;
+}
+$("bTeam").onclick = async () => { $("uErr").textContent = ""; $("uTemp").hidden = true; $("dTeam").showModal(); try { await loadTeam(); } catch (err) { $("uErr").textContent = err.message; } };
+$("fUser").onsubmit = async (e) => {
+  e.preventDefault(); $("uErr").textContent = "";
+  try { showTemp(await api("/api/admin/users", { method: "POST", body: JSON.stringify({ email: $("uEmail").value }) })); $("uEmail").value = ""; await loadTeam(); }
+  catch (err) { $("uErr").textContent = err.message; }
+};
+$("uList").onclick = async (e) => {
+  const b = e.target.closest("button"); if (!b) return; $("uErr").textContent = "";
+  try {
+    if (b.dataset.reset && confirm(`Give ${b.dataset.email} a new temporary password? Their current password stops working.`)) showTemp(await api(`/api/admin/users/${b.dataset.reset}/reset`, { method: "POST", body: "{}" }));
+    if (b.dataset.rmu && confirm(`Remove ${b.dataset.email}? They will no longer be able to sign in.`)) { await api("/api/admin/users/" + b.dataset.rmu, { method: "DELETE" }); $("uTemp").hidden = true; }
+    await loadTeam();
+  } catch (err) { $("uErr").textContent = err.message; }
+};
+
+/* list */
+async function load() { rows = await api("/api/admin/properties"); draw(); }
+$("filt").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; document.querySelectorAll("#filt [data-f]").forEach((x) => x.classList.toggle("pri", x === b)); draw(); };
+function draw() {
+  const vis = rows.map((r, i) => [r, i]).filter(([r]) => filter === "all" || (filter === "pub") === r.published);
+  $("list").innerHTML = vis.length ? vis.map(([r, i]) => `
+    <div class="item">
+      <div class="th" style="${r.poster || r.photos[0] ? `background-image:url('${esc(r.poster || r.photos[0])}')` : ""}"></div>
+      <div><h3>${esc(r.title)}</h3>
+        <div class="muted">${esc(r.location || "")}</div>
+        <div style="margin-top:4px"><span class="tag">${ST[r.status] || r.status}</span>${r.published ? '<span class="tag">Published</span>' : '<span class="tag off">Unpublished</span>'}${r.video ? '<span class="tag">▶ Video</span>' : ""}<span class="muted">${esc(r.price || "Call for price")} · order ${r.order}</span></div>
+      </div>
+      <div class="acts">
+        ${r.published && r.url ? `<a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">View</a>` : ""}
+        <button class="btn sm" data-edit="${i}">Edit</button>
+        <button class="btn sm" data-pub="${i}">${r.published ? "Unpublish" : "Publish"}</button>
+        <button class="btn sm danger" data-del="${i}">Delete</button>
+      </div>
+    </div>`).join("")
+    : rows.length ? `<div class="card empty"><p class="muted">No ${filter === "pub" ? "published" : "unpublished"} listings.</p></div>`
+    : `<div class="card empty"><h2>No listings yet</h2><p class="muted">Add your first property, or bring your old listings across with “Import from Sanity”.</p></div>`;
+}
+$("list").onclick = async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.edit) return openEdit(rows[+b.dataset.edit]);
+  if (b.dataset.pub) { const r = rows[+b.dataset.pub]; b.disabled = true;
+    try { await api("/api/admin/properties/" + r.id, { method: "PUT", body: JSON.stringify({ ...payload(r), published: !r.published }) }); await load(); } catch (err) { alert(err.message); b.disabled = false; } }
+  if (b.dataset.del) { const r = rows[+b.dataset.del];
+    if (!confirm(`Delete “${r.title}”? Its photos and video are deleted too. This cannot be undone.`)) return;
+    try { await api("/api/admin/properties/" + r.id, { method: "DELETE" }); await load(); } catch (err) { alert(err.message); } }
+};
+const payload = (r) => ({ title: r.title, location: r.location, description: r.description, status: r.status, badge: r.badge, price: r.price, oldPrice: r.oldPrice, priceNote: r.priceNote,
+  order: r.order, features: r.features, note: r.note, hot: r.hot, published: r.published, duration: r.duration, videoKey: r.videoKey, posterKey: r.posterKey, photoKeys: r.photoKeys });
+
+/* edit */
+const F = ["title", "location", "status", "badge", "price", "oldPrice", "priceNote", "order", "note", "duration", "description"];
+function openEdit(r) {
+  cur = r ? JSON.parse(JSON.stringify(r)) : { status: "sale", order: 10, published: true, features: [], photoKeys: [], photos: [] };
+  $("eTitle").textContent = r ? "Edit listing" : "New listing";
+  F.forEach((k) => ($(k).value = cur[k] ?? ""));
+  $("features").value = (cur.features || []).join("\n");
+  $("hot").checked = !!cur.hot; $("published").checked = cur.published !== false;
+  cur.photoUrls = cur.photos || [];
+  $("editErr").textContent = ""; drawMedia(); $("dEdit").showModal(); $("title").focus();
+}
+function slot(url, kind, rm, extra = "") {
+  const inner = kind === "video" ? `<video src="${esc(url)}" muted preload="metadata"></video>` : "";
+  return `<div class="slot" ${kind !== "video" ? `style="background-image:url('${esc(url)}')"` : ""}>${inner}<button class="x" type="button" data-rm="${rm}" aria-label="Remove">×</button>${extra}</div>`;
+}
+const pick = (accept, multi, which) => `<label class="slot up">${multi ? "+ Add photos" : accept.startsWith("video") ? "+ Upload video" : "+ Upload photo"}<input type="file" accept="${accept}" ${multi ? "multiple" : ""} data-up="${which}" hidden></label>`;
+function drawMedia() {
+  $("mVideo").innerHTML = cur.videoKey ? slot(cur.video, "video", "video") : pick("video/mp4,video/quicktime,video/webm", false, "video");
+  $("mPoster").innerHTML = cur.posterKey ? slot(cur.poster, "img", "poster") : pick("image/*", false, "poster");
+  $("mPhotos").innerHTML = cur.photoKeys.map((k, j) => slot(cur.photoUrls[j], "img", "p" + j, j ? `<button class="mv" type="button" data-mv="${j}">◀ move</button>` : "")).join("") + pick("image/*", true, "photos");
+}
+$("dEdit").addEventListener("click", (e) => {
+  const rm = e.target.closest("[data-rm]"), mv = e.target.closest("[data-mv]");
+  if (rm) { const w = rm.dataset.rm;
+    if (w === "video") { cur.videoKey = cur.video = null; $("duration").value = ""; }
+    else if (w === "poster") cur.posterKey = cur.poster = null;
+    else { const j = +w.slice(1); cur.photoKeys.splice(j, 1); cur.photoUrls.splice(j, 1); }
+    drawMedia(); }
+  if (mv) { const j = +mv.dataset.mv; [cur.photoKeys[j - 1], cur.photoKeys[j]] = [cur.photoKeys[j], cur.photoKeys[j - 1]]; [cur.photoUrls[j - 1], cur.photoUrls[j]] = [cur.photoUrls[j], cur.photoUrls[j - 1]]; drawMedia(); }
+});
+$("dEdit").addEventListener("change", async (e) => {
+  const inp = e.target.closest("[data-up]"); if (!inp || !inp.files.length) return;
+  const which = inp.dataset.up; $("editErr").textContent = "";
+  for (const file of [...inp.files]) {
+    try {
+      const isVid = which === "video";
+      if (isVid && file.size > MAX_VIDEO_MB * 1048576) throw new Error(`This video is ${(file.size / 1048576).toFixed(1)} MB. The limit is ${MAX_VIDEO_MB} MB. Please trim it or compress it (for example with a free app like HandBrake, or your phone's "export at lower quality" option) and try again.`);
+      if (!isVid && file.size > 25 * 1048576) throw new Error("This photo is too large (over 25 MB).");
+      const blob = isVid ? file : await shrink(file);
+      const name = isVid ? file.name : file.name.replace(/\.[^.]+$/, "") + (blob.type === "image/jpeg" ? ".jpg" : "." + (file.name.split(".").pop() || "jpg"));
+      if (isVid) videoLength(file);
+      const up = await send(blob, name);
+      if (which === "video") { cur.videoKey = up.key; cur.video = up.url; }
+      else if (which === "poster") { cur.posterKey = up.key; cur.poster = up.url; }
+      else { cur.photoKeys.push(up.key); cur.photoUrls.push(up.url); }
+      drawMedia();
+    } catch (err) { $("editErr").textContent = file.name + ": " + err.message; }
+  }
+});
+// Resize big photos in the browser before upload (max 1800px, JPEG) so pages load fast.
+async function shrink(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    if (s === 1 && file.size < 900e3) return file;
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise((res) => c.toBlob((b) => res(b || file), "image/jpeg", 0.85));
+  } catch { return file; }
+}
+function videoLength(file) {
+  const v = document.createElement("video"); v.preload = "metadata"; v.src = URL.createObjectURL(file);
+  v.onloadedmetadata = () => { const t = Math.round(v.duration); if (t) $("duration").value = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); URL.revokeObjectURL(v.src); };
+}
+function send(blob, name) {
+  return new Promise((res, rej) => {
+    busy++; $("bSave").disabled = true; const bar = $("bar"); bar.style.display = "block";
+    const x = new XMLHttpRequest();
+    x.open("PUT", "/api/admin/upload?name=" + encodeURIComponent(name));
+    x.setRequestHeader("x-wp-admin", "1");
+    x.upload.onprogress = (e) => { if (e.lengthComputable) bar.firstChild.style.width = (100 * e.loaded / e.total).toFixed(0) + "%"; };
+    const done = () => { if (!--busy) { $("bSave").disabled = false; bar.style.display = "none"; bar.firstChild.style.width = 0; } };
+    x.onload = () => { done(); let j = {}; try { j = JSON.parse(x.responseText); } catch {} x.status < 300 ? res(j) : rej(new Error(j.error || "Upload failed (" + x.status + ")")); };
+    x.onerror = () => { done(); rej(new Error("Upload failed. Check your connection.")); };
+    x.send(blob);
+  });
+}
+$("fEdit").onsubmit = async (e) => {
+  e.preventDefault(); if (busy) return;
+  F.forEach((k) => (cur[k] = $(k).value));
+  cur.features = $("features").value.split("\n").map((s) => s.trim()).filter(Boolean);
+  cur.hot = $("hot").checked; cur.published = $("published").checked;
+  $("bSave").disabled = true; $("editErr").textContent = "";
+  try {
+    await api("/api/admin/properties" + (cur.id ? "/" + cur.id : ""), { method: cur.id ? "PUT" : "POST", body: JSON.stringify(payload(cur)) });
+    $("dEdit").close(); await load();
+  } catch (err) { $("editErr").textContent = err.message; }
+  $("bSave").disabled = false;
+};
+$("bNew").onclick = () => openEdit(null);
+document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+$("dEdit").addEventListener("cancel", (e) => { if (busy) e.preventDefault(); });
+
+/* import */
+$("bImport").onclick = () => { $("iLog").textContent = "Ready."; $("bRunImport").disabled = false; $("dImport").showModal(); };
+$("bRunImport").onclick = async () => {
+  const log = (s) => { $("iLog").textContent += "\n" + s; $("iLog").scrollTop = 1e9; };
+  $("bRunImport").disabled = true; $("iLog").textContent = "Asking Sanity for the list of listings…";
+  try {
+    const { ids } = await api("/api/admin/import/list", { method: "POST", body: "{}" });
+    log(`Found ${ids.length} listing(s).`);
+    let ok = 0;
+    for (const [n, id] of ids.entries()) {
+      try { const r = await api("/api/admin/import/one", { method: "POST", body: JSON.stringify({ id }) }); ok++; log(`✓ ${n + 1}/${ids.length} ${r.title} (${r.files} file${r.files === 1 ? "" : "s"})`); }
+      catch (err) { log(`✗ ${n + 1}/${ids.length} ${id}: ${err.message}`); }
+    }
+    log(`\nDone: ${ok} of ${ids.length} imported.` + (ok < ids.length ? " Press Start import again to retry the failed ones." : ""));
+    await load();
+  } catch (err) { log("Stopped: " + err.message); }
+  $("bRunImport").disabled = false;
+};
+
+/* start */
+enter().catch(() => { if ($("vPw").hidden) show("login"); });
+</script>
+</body>
+</html>
