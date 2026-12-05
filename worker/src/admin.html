@@ -358,12 +358,13 @@ function videoLength(file) {
   const v = document.createElement("video"); v.preload = "metadata"; v.src = URL.createObjectURL(file);
   v.onloadedmetadata = () => { const t = Math.round(v.duration); if (t) $("duration").value = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); URL.revokeObjectURL(v.src); };
 }
-function send(blob, name) {
+async function send(blob, name) {
+  // Get a short-lived upload pass, then send the file straight to Cloudflare (not through Vercel).
+  const ticket = await api("/api/admin/upload-ticket", { method: "POST", body: "{}" });
   return new Promise((res, rej) => {
     busy++; $("bSave").disabled = true; const bar = $("bar"); bar.style.display = "block";
     const x = new XMLHttpRequest();
-    x.open("PUT", "/api/admin/upload?name=" + encodeURIComponent(name));
-    x.setRequestHeader("x-wp-admin", "1");
+    x.open("PUT", ticket.url + "&name=" + encodeURIComponent(name));
     x.upload.onprogress = (e) => { if (e.lengthComputable) bar.firstChild.style.width = (100 * e.loaded / e.total).toFixed(0) + "%"; };
     const done = () => { if (!--busy) { $("bSave").disabled = false; bar.style.display = "none"; bar.firstChild.style.width = 0; } };
     x.onload = () => { done(); let j = {}; try { j = JSON.parse(x.responseText); } catch {} x.status < 300 ? res(j) : rej(new Error(j.error || "Upload failed (" + x.status + ")")); };
