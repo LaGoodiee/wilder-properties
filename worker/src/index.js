@@ -31,6 +31,7 @@ export default {
       if (req.method === "OPTIONS") return cors(req, env, new Response(null, { status: 204 }));
       if (p === "/") return Response.redirect(url.origin + "/admin", 302);
       if (p === "/admin" || p === "/admin/") return html(ADMIN_HTML.replaceAll("__MAX_VIDEO_MB__", String(maxVideoMb(env))));
+      if (p === "/robots.txt") return new Response("User-agent: *\nAllow: /media/\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
       if (p === "/api/properties" && req.method === "GET") return cors(req, env, await publicList(req, env));
       if (p === "/site/sitemap.xml") return await sitemap(env);
       if (p.startsWith("/site/property/")) return await propertyPage(env, ctx, p.slice(15));

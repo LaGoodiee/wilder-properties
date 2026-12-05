@@ -36,8 +36,8 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-After the first deploy, put the Worker address (`https://wider-properties-api.<you>.workers.dev`)
-into `/vercel.json` in place of `WORKERS_SUBDOMAIN`, then push so Vercel redeploys.
+The Worker address (`https://wilder-properties.lakimmm.workers.dev`) is set
+in `/vercel.json`.
 
 ## One-time: copy listings from Sanity
 

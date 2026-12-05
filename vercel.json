@@ -4,21 +4,21 @@
   "rewrites": [
     {
       "source": "/api/properties",
-      "destination": "https://wider-properties-api.WORKERS_SUBDOMAIN.workers.dev/api/properties"
+      "destination": "https://wilder-properties.lakimmm.workers.dev/api/properties"
     },
     {
       "source": "/property/:slug",
-      "destination": "https://wider-properties-api.WORKERS_SUBDOMAIN.workers.dev/site/property/:slug"
+      "destination": "https://wilder-properties.lakimmm.workers.dev/site/property/:slug"
     },
     {
       "source": "/sitemap.xml",
-      "destination": "https://wider-properties-api.WORKERS_SUBDOMAIN.workers.dev/site/sitemap.xml"
+      "destination": "https://wilder-properties.lakimmm.workers.dev/site/sitemap.xml"
     }
   ],
   "redirects": [
     {
       "source": "/admin",
-      "destination": "https://wider-properties-api.WORKERS_SUBDOMAIN.workers.dev/admin",
+      "destination": "https://wilder-properties.lakimmm.workers.dev/admin",
       "permanent": false
     }
   ],
