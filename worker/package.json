@@ -3,10 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    
-    "db:init:local": "wrangler d1 execute wider-properties --local --file=schema.sql",
-    "deploy": "wrangler deploy"
+    "dev": "wrangler dev -c ../wrangler.toml",
+    "db:init:local": "wrangler d1 execute wider-properties --local --file=schema.sql -c ../wrangler.toml",
+    "deploy": "wrangler deploy -c ../wrangler.toml"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

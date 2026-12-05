@@ -12,7 +12,7 @@ Vercel forwards a few paths to this Worker (see `/vercel.json`):
 
 Data lives in Cloudflare: D1 database `wider-properties` (listings, admin users) and
 R2 bucket `wider-properties-media` (photos, videos). Both already exist and are set in
-`wrangler.toml`.
+`/wrangler.toml` (top of the repo).
 
 ## Admin panel
 
@@ -20,7 +20,7 @@ R2 bucket `wider-properties-media` (photos, videos). Both already exist and are 
 - New people get a temporary password and must choose their own at first sign-in.
   Add, reset or remove people under **Team**.
 - Five wrong passwords lock an account for 15 minutes.
-- Videos: MP4/MOV/WebM, max **25 MB** (change `MAX_VIDEO_MB` in `wrangler.toml`; 95 max).
+- Videos: MP4/MOV/WebM, max **25 MB** (change `MAX_VIDEO_MB` in `/wrangler.toml`; 95 max).
   Photos are resized in the browser before upload.
 - **Unpublish** hides a listing from the website (and its page returns "not found") without
   deleting it; **Publish** brings it back. Deleting also deletes its files.

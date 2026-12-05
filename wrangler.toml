@@ -1,5 +1,6 @@
+# Cloudflare Worker config (the backend code lives in worker/). Cloudflare builds deploy from the repo root.
 name = "wilder-properties"
-main = "src/index.js"
+main = "worker/src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 
