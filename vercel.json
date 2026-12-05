@@ -3,6 +3,14 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/admin",
+      "destination": "https://wilder-properties.lakimmm.workers.dev/admin"
+    },
+    {
+      "source": "/api/admin/:path*",
+      "destination": "https://wilder-properties.lakimmm.workers.dev/api/admin/:path*"
+    },
+    {
       "source": "/api/properties",
       "destination": "https://wilder-properties.lakimmm.workers.dev/api/properties"
     },
@@ -15,14 +23,16 @@
       "destination": "https://wilder-properties.lakimmm.workers.dev/site/sitemap.xml"
     }
   ],
-  "redirects": [
+  "headers": [
     {
       "source": "/admin",
-      "destination": "https://wilder-properties.lakimmm.workers.dev/admin",
-      "permanent": false
-    }
-  ],
-  "headers": [
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
     {
       "source": "/templates/(.*)",
       "headers": [

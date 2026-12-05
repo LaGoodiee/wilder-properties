@@ -28,6 +28,7 @@ export default {
     const p = url.pathname;
     PUBLIC = (env.PUBLIC_URL || url.origin).replace(/\/$/, "");
     try {
+      if (p === "/api/upload") return await ticketUpload(req, env, url);
       if (req.method === "OPTIONS") return cors(req, env, new Response(null, { status: 204 }));
       if (p === "/") return Response.redirect(url.origin + "/admin", 302);
       if (p === "/admin" || p === "/admin/") return html(ADMIN_HTML.replaceAll("__MAX_VIDEO_MB__", String(maxVideoMb(env))));
@@ -60,6 +61,7 @@ export default {
           if (id && req.method === "DELETE") return json(await remove(env, id));
         }
         if (p === "/api/admin/upload" && req.method === "PUT") return json(await upload(req, env, url));
+        if (p === "/api/admin/upload-ticket" && req.method === "POST") return json(await uploadTicket(env, user));
         const u = p.match(/^\/api\/admin\/users(?:\/(\d+)(\/reset)?)?$/);
         if (u) {
           if (!u[1] && req.method === "GET") return json(await listUsers(env, user));
@@ -495,6 +497,45 @@ async function upload(req, env, url) {
   const key = `uploads/${crypto.randomUUID().slice(0, 8)}-${base}.${ext === "jpeg" ? "jpg" : ext}`;
   await env.MEDIA.put(key, req.body, { httpMetadata: { contentType: type } });
   return { key, url: mediaUrl(env, key) };
+}
+
+/* ---------- uploads that bypass the Vercel proxy ----------
+   The admin page lives on www.widerpropertiesltd.com (Vercel forwards it here), but Vercel caps request
+   bodies, so files go straight from the browser to this Worker's own address. The admin page first asks
+   (through Vercel, with the sign-in cookie) for a ticket: a signed pass valid for 15 minutes. */
+const TICKET_MINUTES = 15;
+async function uploadTicket(env, u) {
+  const exp = Date.now() + TICKET_MINUTES * 60e3;
+  const t = `${u.id}.${exp}.${await sign(env, `upload.${u.id}.${exp}.${u.pw_hash}`)}`;
+  return { url: `${PUBLIC}/api/upload?ticket=${t}`, expires: exp };
+}
+function uploadCors(req, env, res) {
+  const origin = req.headers.get("Origin");
+  const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter((s) => s && s !== "*");
+  const h = new Headers(res.headers);
+  if (origin && allowed.includes(origin)) {
+    h.set("Access-Control-Allow-Origin", origin);
+    h.set("Access-Control-Allow-Methods", "PUT, OPTIONS");
+    h.set("Access-Control-Allow-Headers", "Content-Type");
+    h.set("Access-Control-Max-Age", "600");
+    h.append("Vary", "Origin");
+  }
+  return new Response(res.body, { status: res.status, headers: h });
+}
+async function ticketUpload(req, env, url) {
+  if (req.method === "OPTIONS") return uploadCors(req, env, new Response(null, { status: 204 }));
+  if (req.method !== "PUT") return uploadCors(req, env, json({ error: "Not found" }, 404));
+  try {
+    const m = /^(\d+)\.(\d+)\.([\w-]+)$/.exec(url.searchParams.get("ticket") || "");
+    if (!m || +m[2] < Date.now()) throw new HttpError(401, "Upload pass expired. Please try again.");
+    const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(+m[1]).first();
+    if (!u || u.must_change || !safeEq(m[3], await sign(env, `upload.${u.id}.${m[2]}.${u.pw_hash}`))) throw new HttpError(401, "Upload not allowed. Please sign in again.");
+    return uploadCors(req, env, json(await upload(req, env, url)));
+  } catch (e) {
+    if (e instanceof HttpError) return uploadCors(req, env, json({ error: e.message }, e.status));
+    console.error(e);
+    return uploadCors(req, env, json({ error: "Upload failed" }, 500));
+  }
 }
 
 /* ---------- one-time import from Sanity ---------- */
