@@ -1,0 +1,24 @@
+name = "wider-properties-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# The public website (stays on Vercel). Used for canonical links, the sitemap and the page template.
+SITE_URL = "https://www.widerpropertiesltd.com"
+# Largest video the admin panel accepts, in MB.
+MAX_VIDEO_MB = "25"
+# Sites allowed to read the listings API directly (the main site reads it through Vercel, same origin).
+ALLOWED_ORIGINS = "https://www.widerpropertiesltd.com,https://widerpropertiesltd.com,http://localhost:3000"
+# Only used by the one-time "Import from Sanity" button.
+SANITY_PROJECT = "95jbv96m"
+SANITY_DATASET = "production"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wider-properties"
+database_id = "4f15cbaa-a19c-469c-8b66-99d1eaa91707"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "wider-properties-media"

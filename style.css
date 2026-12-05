@@ -214,3 +214,29 @@ footer .fg .btn{display:inline-flex;color:#1c1403;margin-top:10px}
 .sd li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .sd li button{background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer}
 section h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;max-width:17ch}
+/* property detail pages (/property/<slug>) and card links */
+.card h3 .cl{text-decoration:none}.card h3 .cl:hover{text-decoration:underline}
+.card .more{display:inline-block;font-weight:600;font-size:14.5px;color:var(--green);text-decoration:none;margin:2px 0 4px}
+:root[data-theme="dark"] .card .more{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card .more{color:var(--gold)}}
+.pd{padding:40px 0 80px}
+.pd .crumbs{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px;height:auto;padding:0;font-size:14px;color:var(--muted);margin-bottom:22px;background:none;border:0;position:static}
+.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}
+.pd-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:start}
+@media(max-width:860px){.pd-grid{grid-template-columns:1fr;gap:26px}}
+.pd-media video,.pd-media>img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;background:#000;display:block}
+.pd-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.pd-gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.pd-info h1{font-size:clamp(28px,3.6vw,42px);font-weight:800;margin:10px 0 8px}
+.pd-info h2{font-size:20px;margin:28px 0 10px}
+.pd-info .price{margin:14px 0 4px}
+.pd-info .ca{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.pd-badge{display:inline-block;padding:6px 13px;border-radius:999px;background:var(--green);color:#fff;font:600 13px Figtree,sans-serif}
+.pd-badge.hot{background:#b3261e}
+.pd-insp{display:inline-block;margin-top:14px;font-weight:600;color:var(--green)}
+.pd-more{font-size:26px;margin:64px 0 18px}
+.pd-others{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.pd-others a{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.pd-others span{display:block;aspect-ratio:16/10;background:var(--tint) center/cover no-repeat}
+.pd-others b{display:block;padding:12px 14px 2px;font-family:"Bricolage Grotesque",sans-serif}
+.pd-others small{display:block;padding:0 14px 14px;color:var(--muted)}

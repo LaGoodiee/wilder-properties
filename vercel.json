@@ -1,1 +1,51 @@
-{}
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/api/properties",
+      "destination": "https://wider-properties-api.WORKERS_SUBDOMAIN.workers.dev/api/properties"
+    },
+    {
+      "source": "/property/:slug",
+      "destination": "https://wider-properties-api.WORKERS_SUBDOMAIN.workers.dev/site/property/:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://wider-properties-api.WORKERS_SUBDOMAIN.workers.dev/site/sitemap.xml"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/admin",
+      "destination": "https://wider-properties-api.WORKERS_SUBDOMAIN.workers.dev/admin",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/templates/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": ".*\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ]
+}
